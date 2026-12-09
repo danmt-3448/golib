@@ -8,8 +8,6 @@ import (
 	"golang.org/x/text/language"
 )
 
-const MaxLoads = 3
-
 var titles []string
 
 func init() {
@@ -32,4 +30,18 @@ func Count(numb int) int {
 
 func NormalizeAuthor(name string) string {
 	return cases.Title(language.Vietnamese).String(name)
+}
+
+// Borrow giảm số bản còn trên kệ; trả false nếu đã hết.
+func Borrow(avaiblable *int) bool {
+	if *avaiblable == 0 {
+		return false
+	}
+	*avaiblable--
+	return true
+}
+
+// Return tăng số bản còn trên kệ, không vượt quá tổng số bản.
+func Return(avaiblable *int, copies int) {
+	*avaiblable = min(*avaiblable+1, copies)
 }
