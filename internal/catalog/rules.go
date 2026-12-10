@@ -32,14 +32,6 @@ const (
 )
 
 // 3A4
-// LateFee tính phí trễ hạn cho số ngày trễ.
-func LateFee(daysLate int) int {
-	if daysLate <= 0 {
-		return 0
-	}
-	return min(daysLate*FinePerDay, MaxFine)
-}
-
 // TotalFine cộng phí của nhiều phiếu mượn (hàm variadic).
 func TotalFine(fees ...int) int {
 	total := 0
