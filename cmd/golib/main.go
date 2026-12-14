@@ -3,9 +3,10 @@ package main
 import (
 	"fmt"
 
-	"github.com/danmt-3448/golib/internal/catalog"
-	// crand "crypto/rand"
+	"github.com/danmt-3448/golib/internal/store"
 )
+
+// crand "crypto/rand"
 
 // var version = initVersion()
 
@@ -66,8 +67,17 @@ func main() {
 	// }
 
 	// fmt.Println("\n==============Call4A4=================")
-	DemoBreakContinue()
+	// DemoBreakContinue()
 
-	fmt.Println(catalog.TotalLateFee(0, 2, -1, 30))
+	fmt.Println("\n==============Call5=================")
+	books := store.NewRepo[string, store.Book]()
+	members := store.NewRepo[int, store.Member]()
+	members.Put(1, store.Member{Id: 1, Name: "An"})
+	members.Put(1, store.Member{Id: 2, Name: "Binh"})
+	books.Put("9786041000001", store.Book{ISBN: "9786041000001", Title: "Dế Mèn", Year: 1941})
+	books.Put("9786041000002", store.Book{ISBN: "9786041000002", Title: "Tắt Đèn", Year: 1950})
+	fmt.Println(books, members)
+
+	DemoBreakContinue()
 
 }
