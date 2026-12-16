@@ -10,6 +10,25 @@ const (
 	Tech                 // 3
 )
 
+// GenreName đổi Genre sang tên bằng switch.
+func GenreName(g Genre) string {
+	switch g {
+	case Fiction:
+		return "Fiction"
+	case Science:
+		return "Science"
+	case History:
+		return "History"
+	case Tech:
+		return "Tech"
+	default:
+		return "Unknown"
+	}
+}
+
+// String cho Genre in ra tên thay vì số (fmt tự gọi khi dùng %s/%v).
+func (g Genre) String() string { return GenreName(g) }
+
 // Quy tắc nghiệp vụ (hằng không kiểu).
 const (
 	MaxLoans   = 3       // số sách mượn tối đa cùng lúc

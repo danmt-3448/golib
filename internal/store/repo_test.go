@@ -3,9 +3,9 @@ package store
 import "testing"
 
 func TestRepoPutGet(t *testing.T) {
-	r := NewRepo[string, Book]()
-	r.Put("111", Book{"111", "Go", 2023})
-	r.Put("222", Book{"222", "SQL", 2019})
+	r := NewRepo[string, Book2]()
+	r.Put("111", Book2{"111", "Go", 2023})
+	r.Put("222", Book2{"222", "SQL", 2019})
 
 	got, ok := r.Get("111")
 	if !ok {
@@ -17,22 +17,22 @@ func TestRepoPutGet(t *testing.T) {
 }
 
 func TestRepoGetMissing(t *testing.T) {
-	r := NewRepo[string, Book]()
-	r.Put("111", Book{"111", "Go", 2023})
+	r := NewRepo[string, Book2]()
+	r.Put("111", Book2{"111", "Go", 2023})
 
 	got, ok := r.Get("000")
 	if ok {
 		t.Errorf("Get(\"000\") ok = true, want false")
 	}
-	if got != (Book{}) {
-		t.Errorf("Get(\"000\") = %v, want Book{}", got)
+	if got != (Book2{}) {
+		t.Errorf("Get(\"000\") = %v, want Book2{}", got)
 	}
 }
 
 func TestRepoDeleteLen(t *testing.T) {
-	r := NewRepo[string, Book]()
-	r.Put("111", Book{"111", "Go", 2023})
-	r.Put("222", Book{"222", "SQL", 2019})
+	r := NewRepo[string, Book2]()
+	r.Put("111", Book2{"111", "Go", 2023})
+	r.Put("222", Book2{"222", "SQL", 2019})
 
 	before := r.Len()
 	r.Delete("111")
@@ -42,10 +42,10 @@ func TestRepoDeleteLen(t *testing.T) {
 }
 
 func TestRepoIndependent(t *testing.T) {
-	books := NewRepo[string, Book]()
+	books := NewRepo[string, Book2]()
 	members := NewRepo[int, Member]()
 
-	books.Put("111", Book{"111", "Go", 2023})
+	books.Put("111", Book2{"111", "Go", 2023})
 
 	if got := members.Len(); got != 0 {
 		t.Errorf("members.Len() = %d, want 0 (độc lập với books)", got)

@@ -1,6 +1,6 @@
 package store
 
-type Book struct {
+type Book2 struct {
 	ISBN  string
 	Title string
 	Year  int
