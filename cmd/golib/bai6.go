@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"slices"
 
 	"github.com/danmt-3448/golib/internal/catalog"
 )
@@ -45,9 +46,19 @@ func Bai6() {
 	// Yêu cầu kiểm chứng
 	// go test -v ./internal/catalog PASS; với 5 sách mẫu, tên sách theo SortedByYear() là [Go Vũ trụ Dế Mèn phiêu lưu ký Số Đỏ Đại Việt sử ký], còn thứ tự gốc vẫn bắt đầu bằng "Dế Mèn phiêu lưu ký"; ByAuthor("không có") có len 0 và khác nil; go vet ./... sạch.
 
-	fmt.Printf("\nSortedByYear: %+v\n\n", c.SortedByYear())
-	fmt.Printf("books gốc:%+v\n\n", books)
+	// fmt.Printf("\nSortedByYear: %+v\n\n", c.SortedByYear())
+	// fmt.Printf("books gốc:%+v\n\n", books)
 
-	fmt.Printf("ByAuthor: %+v\n", c.ByAuthor("Tô Hoài"))
-	fmt.Printf("ByAuthor []: %+v\n", c.ByAuthor("Tô Hoài 2"))
+	// fmt.Printf("ByAuthor: %+v\n", c.ByAuthor("Tô Hoài"))
+	// fmt.Printf("ByAuthor []: %+v\n", c.ByAuthor("Tô Hoài 2"))
+
+	ids := []int{1, 2, 3, 4}
+	head := ids[:2]
+	ids = slices.Delete(ids, 0, 1) // Go 1.22+: xoá ô thừa ở cuối về 0
+	fmt.Println(ids, head)         // [2 3 4] [2 3]
+	full := ids
+	fmt.Println(full) // [2 3 4 0]
+
+	full2 := slices.Clone(ids)
+	fmt.Println(full2)
 }
