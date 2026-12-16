@@ -35,32 +35,6 @@ func NormalizeAuthor(name string) string {
 	return cases.Title(language.Vietnamese).String(name)
 }
 
-// Borrow giảm số bản còn trên kệ; trả false nếu đã hết.
-func Borrow(avaiblable *int) bool {
-	if *avaiblable == 0 {
-		return false
-	}
-	*avaiblable--
-	return true
-}
-
-// Return tăng số bản còn trên kệ, không vượt quá tổng số bản.
-func Return(avaiblable *int, copies int) {
-	*avaiblable = min(*avaiblable+1, copies)
-}
-
-// Book là bản ghi một cuốn sách trong GoLib.
-type Book struct {
-	ID        int
-	ISBN      string // 13 chữ số, duy nhất
-	Title     string
-	Author    string
-	Year      int
-	Genre     Genre // Fiction, Science, History, Tech
-	Copies    int   // tổng số bản
-	Available int   // số bản còn trên kệ
-}
-
 type Catalog struct {
 	books  []Book
 	byISBN map[string]int
@@ -145,3 +119,20 @@ func (c *Catalog) ByAuthor(name string) []Book {
 
 	return listBook
 }
+
+func (g Genre) String() string {
+	switch g {
+	case Fiction:
+		return "Fiction"
+	case Science:
+		return "Science"
+	case History:
+		return "History"
+	case Tech:
+		return "Tech"
+	}
+	return fmt.Sprintf("Genre(%d)", int(g))
+}
+
+// Valid: method trên kiểu không phải struct
+func (g Genre) Valid() bool { return g >= Fiction && g <= Tech }

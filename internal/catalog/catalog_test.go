@@ -113,15 +113,15 @@ func TestByAuthorRong(t *testing.T) {
 }
 
 func TestBorrow(t *testing.T) {
-	avail := 1
+	b := Book{Title: "Go", Copies: 2, Available: 1}
 
 	// lần 1 còn sách: trả true, avail giảm còn 0
-	if got := Borrow(&avail); !got || avail != 0 {
-		t.Errorf("lần 1: got=%v avail=%d, want true & 0", got, avail)
+	if got := b.Borrow(); !got || b.Available != 0 {
+		t.Errorf("lần 1: got=%v b.Available=%d, want true & 0", got, b.Available)
 	}
 
-	// lần 2 hết sách: trả false, avail giữ 0
-	if got := Borrow(&avail); got || avail != 0 {
-		t.Errorf("lần 2: got=%v avail=%d, want false & 0", got, avail)
+	// lần 2 hết sách: trả false, b.Available giữ 0
+	if got := b.Borrow(); got || b.Available != 0 {
+		t.Errorf("lần 2: got=%v b.Available=%d, want false & 0", got, b.Available)
 	}
 }

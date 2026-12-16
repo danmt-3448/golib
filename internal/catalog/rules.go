@@ -26,9 +26,6 @@ func GenreName(g Genre) string {
 	}
 }
 
-// String cho Genre in ra tên thay vì số (fmt tự gọi khi dùng %s/%v).
-func (g Genre) String() string { return GenreName(g) }
-
 // Quy tắc nghiệp vụ (hằng không kiểu).
 const (
 	MaxLoans   = 3       // số sách mượn tối đa cùng lúc
