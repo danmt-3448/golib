@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/danmt-3448/golib/internal/catalog"
+	"github.com/danmt-3448/golib/internal/store"
 )
 
 func Describe(v any) string {
@@ -89,19 +90,29 @@ func Bai7() {
 	// cmd/golib/bai7.go:100:8: undefined: Store
 	// cmd/golib/bai7.go:100:16: undefined: MemoryStore
 
-	fmt.Println(Describe(42))
-	fmt.Println(Describe("Go"))
-	fmt.Println(Describe(catalog.Tech))
-	fmt.Println(Describe(3.14))
-	fmt.Println(Describe(nil))
+	// fmt.Println(Describe(42))
+	// fmt.Println(Describe("Go"))
+	// fmt.Println(Describe(catalog.Tech))
+	// fmt.Println(Describe(3.14))
+	// fmt.Println(Describe(nil))
 
-	fmt.Println("\nSample EBook")
-	eb := catalog.EBook{
-		Book: catalog.Book{Title: "Learning Go", Year: 2024,
-			Copies: 1, Available: 1},
-		FileSizeMB: 12,
-	}
-	eb.Borrow()
-	fmt.Println("eb.Available", eb.Available)
-	fmt.Println("EBook in thêm size: ", eb)
+	// fmt.Println("\nSample EBook")
+	// eb := catalog.EBook{
+	// 	Book: catalog.Book{Title: "Learning Go", Year: 2024,
+	// 		Copies: 1, Available: 1},
+	// 	FileSizeMB: 12,
+	// }
+	// eb.Borrow()
+	// fmt.Println("eb.Available", eb.Available)
+	// fmt.Println("EBook in thêm size: ", eb)
+
+	b := catalog.Book{ID: 1, Genre: catalog.Tech, Copies: 2, Available: 2}
+	b2 := catalog.Book{ID: 1, Genre: catalog.Tech, Copies: 5, Available: 0}
+	var s store.Store = store.NewMemoryStore()
+	fmt.Println(b)
+	s.Add(b)
+	s.Add(b2)
+	fmt.Printf("%+v \n", s.List())
+	fmt.Println(store.Report(s))
+
 }

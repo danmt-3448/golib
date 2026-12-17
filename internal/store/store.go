@@ -2,16 +2,25 @@ package store
 
 import (
 	"cmp"
+	"fmt"
 	"slices"
 
 	"github.com/danmt-3448/golib/internal/catalog"
 )
 
-type Store interface {
-	Add(b catalog.Book) int // tra ID moi
+type BookReader interface {
 	Get(id int) (catalog.Book, bool)
-	Update(b catalog.Book) bool // false neu id ko ton tai
 	List() []catalog.Book
+}
+
+type BookWriter interface {
+	Add(b catalog.Book) int
+	Update(catalog.Book) bool
+}
+
+type Store interface {
+	BookReader
+	BookWriter
 }
 
 type MemberStore struct {
@@ -62,4 +71,13 @@ func CountAvailable(s Store) int {
 		n += b.Available
 	}
 	return n
+}
+
+func Report(r BookReader) string {
+	total, avail := 0, 0
+	for _, b := range r.List() {
+		total += b.Copies
+		avail += b.Available
+	}
+	return fmt.Sprintf("%d/%d bản trên kệ", avail, total)
 }
