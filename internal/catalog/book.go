@@ -1,6 +1,10 @@
 package catalog
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+	"strings"
+)
 
 type Book struct {
 	ID        int
@@ -49,4 +53,40 @@ func (b Book) String() string {
 
 func (e EBook) String() string {
 	return fmt.Sprintf("%s | %dMB", e.Book.String(), e.FileSizeMB)
+}
+
+func (b Book) Validate() error {
+	var errs []error
+	if len(b.ISBN) != 13 {
+		errs = append(errs,
+			&ValidationError{"ISBN", "must have 13 digits"})
+	}
+	if strings.TrimSpace(b.Title) == "" {
+		errs = append(errs, &ValidationError{"Title", "is empty"})
+	}
+	if b.Copies < 1 {
+		errs = append(errs, &ValidationError{"Copies", "must be >= 1"})
+	}
+	if b.Available < 0 || b.Available > b.Copies {
+		errs = append(errs,
+			&ValidationError{"Available", "must be in [0, Copies]"})
+	}
+	return errors.Join(errs...) // nil nếu errs rỗng
+}
+
+func ParseLine(line string) Book {
+	f := strings.Split(line, ";")
+	return Book{ISBN: f[0], Title: f[1]}
+}
+
+// SafeParse: ranh giới biến panic thành error
+func SafeParse(line string) (b Book, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf(
+				"parse %q: panic: %v", line, r,
+			)
+		}
+	}()
+	return ParseLine(line), nil
 }

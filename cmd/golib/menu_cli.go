@@ -11,6 +11,14 @@ import (
 	"github.com/danmt-3448/golib/internal/catalog"
 )
 
+var books = []catalog.Book{
+	{ID: 1, ISBN: "9786041000001", Title: "Dế Mèn phiêu lưu ký", Author: "Tô Hoài", Year: 1941, Genre: catalog.Fiction, Copies: 2, Available: 2},
+	{ID: 2, ISBN: "9786041000002", Title: "Vũ trụ", Author: "Trịnh Xuân Thuận", Year: 2020, Genre: catalog.Science, Copies: 4, Available: 3},
+	{ID: 3, ISBN: "9786041000003", Title: "Số Đỏ", Author: "Vũ Trọng Phụng", Year: 1936, Genre: catalog.Fiction, Copies: 1, Available: 0},
+	{ID: 4, ISBN: "9786041000004", Title: "Đại Việt sử ký", Author: "Lê Văn Hưu", Year: 1479, Genre: catalog.History, Copies: 3, Available: 1},
+	{ID: 5, ISBN: "9786041000005", Title: "Go", Author: "Alan Donovan", Year: 2023, Genre: catalog.Tech, Copies: 5, Available: 5},
+}
+
 func PrintReturned(b catalog.Book) {
 	fmt.Printf("Đã trả sách: #%d %s (tác giả: %s), isbn: %s, còn %d/%d, năm: %d, thể loại: %s\n",
 		b.ID, b.Title, b.Author, b.ISBN, b.Available, b.Copies, b.Year, b.Genre)
@@ -21,14 +29,6 @@ func PrintList(books []catalog.Book) {
 		fmt.Printf("stt: %d, #%d %s (tác giả: %s), isbn: %s, còn %d/%d, năm: %d, thể loại: %s\n",
 			i+1, b.ID, b.Title, b.Author, b.ISBN, b.Available, b.Copies, b.Year, b.Genre)
 	}
-}
-
-var books = []catalog.Book{
-	{ID: 1, ISBN: "9786041000001", Title: "Dế Mèn phiêu lưu ký", Author: "Tô Hoài", Year: 1941, Genre: catalog.Fiction, Copies: 2, Available: 2},
-	{ID: 2, ISBN: "9786041000002", Title: "Vũ trụ", Author: "Trịnh Xuân Thuận", Year: 2020, Genre: catalog.Science, Copies: 4, Available: 3},
-	{ID: 3, ISBN: "9786041000003", Title: "Số Đỏ", Author: "Vũ Trọng Phụng", Year: 1936, Genre: catalog.Fiction, Copies: 1, Available: 0},
-	{ID: 4, ISBN: "9786041000004", Title: "Đại Việt sử ký", Author: "Lê Văn Hưu", Year: 1479, Genre: catalog.History, Copies: 3, Available: 1},
-	{ID: 5, ISBN: "9786041000005", Title: "Go", Author: "Alan Donovan", Year: 2023, Genre: catalog.Tech, Copies: 5, Available: 5},
 }
 
 // NewBook trả con trỏ; trả địa chỉ biến cục bộ là an toàn.
@@ -146,6 +146,7 @@ loop:
 				}
 				fmt.Printf("Đã nạp: %s\n", b.Title)
 			}
+
 		case "quit":
 			break loop
 		default:
