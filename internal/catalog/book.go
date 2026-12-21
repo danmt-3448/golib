@@ -95,3 +95,68 @@ func SafeParse(line string) (b Book, err error) {
 	}()
 	return ParseLine(line), nil
 }
+
+func ParseGenre(s string) (Genre, error) {
+	switch s {
+	case "Fiction":
+		return Fiction, nil
+	case "Science":
+		return Science, nil
+	case "History":
+		return History, nil
+	case "Tech":
+		return Tech, nil
+	default:
+		return Genre(-1), fmt.Errorf("thể loại không hợp lệ: %q", s)
+	}
+}
+
+// ---- parseBook: []string (8 cột) -> Book ----
+func ParseBook(rec []string) (Book, error) {
+	// phòng thủ: đủ 8 cột mới parse (thường FieldsPerRecord đã lo, nhưng check cho chắc nếu gọi parseBook từ chỗ khác)
+	if len(rec) != 8 {
+		return Book{}, fmt.Errorf("cần 8 cột, có %d", len(rec))
+	}
+
+	// cột 0: id (int)
+	id, err := strconv.Atoi(rec[0])
+	if err != nil {
+		return Book{}, fmt.Errorf("cột id: %w", err)
+	}
+
+	// cột 4: year (int)
+	year, err := strconv.Atoi(rec[4])
+	if err != nil {
+		return Book{}, fmt.Errorf("cột year: %w", err)
+	}
+
+	// cột 5: genre (enum) — dùng ParseGenre tự viết
+	genre, err := ParseGenre(rec[5])
+	if err != nil {
+		return Book{}, fmt.Errorf("cột genre: %w", err)
+	}
+
+	// cột 6: copies (int)
+	copies, err := strconv.Atoi(rec[6])
+	if err != nil {
+		return Book{}, fmt.Errorf("cột copies: %w", err)
+	}
+
+	// cột 7: available (int)
+	available, err := strconv.Atoi(rec[7])
+	if err != nil {
+		return Book{}, fmt.Errorf("cột available: %w", err)
+	}
+
+	// cột 1,2,3 là string — gán thẳng, không cần parse
+	return Book{
+		ID:        id,
+		ISBN:      rec[1],
+		Title:     rec[2],
+		Author:    rec[3],
+		Year:      year,
+		Genre:     genre,
+		Copies:    copies,
+		Available: available,
+	}, nil
+}

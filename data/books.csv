@@ -1,0 +1,9 @@
+id,isbn,title,author,year,genre,copies,available
+1,9786041000001,Dế Mèn phiêu lưu ký,Tô Hoài,1941,Fiction,2,2
+2,9786041000002,Vũ trụ,Trịnh Xuân Thuận,2020,Science,4,3
+3,9786041000003,Số Đỏ,Vũ Trọng Phụng,1936,Fiction,1,0
+4,9786041000004,Đại Việt sử ký,Lê Văn Hưu,1479,History,3,1
+5,9786041000005,Go,Alan Donovan,2023,Tech,5,5
+10,9781111111111,Book A1,Author A,2020,Tech,3,3
+11,9782222222222,Book A2,Author B,2021,Science,2,2
+20,9783333333333,Book B1,Author C,2022,History,4,4

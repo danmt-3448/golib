@@ -5,6 +5,6 @@ import (
 )
 
 func main() {
-	fmt.Println("\n==============Call9=================")
-	Bai9()
+	fmt.Println("\n==============Call10=================")
+	Bai10()
 }

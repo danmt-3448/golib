@@ -1,0 +1,3 @@
+id,isbn,title,author,year,genre,copies,available
+10,9781111111111,Book A1,Author A,2020,Tech,3,3
+11,9782222222222,Book A2,Author B,2021,Science,2,2

@@ -17,7 +17,7 @@ func TestCounterRace(t *testing.T) {
 		wg.Go(func() { n.Add(1) })
 	}
 	wg.Wait()
-	t.Log("n =", n) // có thể < 100
+	t.Log("n =", n.Load()) // có thể < 100
 }
 
 func TestImportAll(t *testing.T) {
