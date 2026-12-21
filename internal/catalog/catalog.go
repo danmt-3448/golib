@@ -14,7 +14,6 @@ import (
 var titles []string
 
 func init() {
-	fmt.Println("catalog: init")
 	titles = append(titles, "Dế Mèn phiêu lưu ký")
 }
 

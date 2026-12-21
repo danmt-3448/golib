@@ -7,6 +7,7 @@ import (
 	"os"
 	"slices"
 	"strings"
+	"time"
 
 	"github.com/danmt-3448/golib/internal/catalog"
 )
@@ -139,13 +140,18 @@ loop:
 			fmt.Printf("%v có %d cuốn\n", catalog.GenreName(catalog.Fiction), len(g[catalog.Fiction]))
 			fmt.Println("> ")
 		case "import":
-			for _, b := range books {
-				if err := c.Add(b); err != nil {
-					fmt.Printf("Add %q lỗi: %v\n", b.Title, err)
-					continue
-				}
-				fmt.Printf("Đã nạp: %s\n", b.Title)
+			nguon := fields[1:] // các file sau chữ "import"
+			if len(nguon) == 0 {
+				fmt.Println("thiếu nguồn, vd: import kho-a.csv kho-b.csv kho-c.csv")
+				fmt.Println("> ")
+				break
 			}
+			batDau := time.Now()
+			// nhapTuanTu(nguon)
+			nhapDongThoiV2(nguon)
+			fmt.Println("xong")
+			fmt.Println("thời gian:", time.Since(batDau))
+			fmt.Println("> ")
 
 		case "quit":
 			break loop

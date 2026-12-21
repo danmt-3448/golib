@@ -3,6 +3,7 @@ package catalog
 import (
 	"errors"
 	"fmt"
+	"strconv"
 	"strings"
 )
 
@@ -76,7 +77,11 @@ func (b Book) Validate() error {
 
 func ParseLine(line string) Book {
 	f := strings.Split(line, ";")
-	return Book{ISBN: f[0], Title: f[1]}
+	year, err := strconv.Atoi(f[2]) // panic nếu year rác → SafeParse bắt thành error
+	if err != nil {
+		panic(fmt.Sprintf("year không hợp lệ: %q", f[2]))
+	}
+	return Book{ISBN: f[0], Title: f[1], Year: year}
 }
 
 // SafeParse: ranh giới biến panic thành error
