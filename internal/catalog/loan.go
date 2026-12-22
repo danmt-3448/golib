@@ -5,6 +5,8 @@ import "time"
 type Loan struct {
 	BookID     int
 	MemberID   int
+	BorrowedAt time.Time  // thời điểm mượn
+	DueAt      time.Time  // hạn trả = BorrowedAt + LoanDays
 	ReturnedAt *time.Time // nil = chưa trả
 }
 

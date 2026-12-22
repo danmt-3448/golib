@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/danmt-3448/golib/internal/catalog"
 	"github.com/danmt-3448/golib/internal/store"
@@ -21,6 +22,39 @@ var books = []catalog.Book{
 	{ID: 3, ISBN: "9786041000003", Title: "Số Đỏ", Author: "Vũ Trọng Phụng", Year: 1936, Genre: catalog.Fiction, Copies: 1, Available: 0},
 	{ID: 4, ISBN: "9786041000004", Title: "Đại Việt sử ký", Author: "Lê Văn Hưu", Year: 1479, Genre: catalog.History, Copies: 3, Available: 1},
 	{ID: 5, ISBN: "9786041000005", Title: "Go", Author: "Alan Donovan", Year: 2023, Genre: catalog.Tech, Copies: 5, Available: 5},
+}
+
+// loans: danh sách phiếu mượn trong cli
+var loans []catalog.Loan
+
+// dayFmt/dateTimeFmt
+const (
+	dayFmt      = "02/01/2006"
+	dateTimeFmt = "02/01/2006 15:04"
+)
+
+// parseWhen đọc cờ --date YYYY-MM-DD trong args; không có cờ thì trả time.Now().
+// Ngày gõ CLI hiểu theo giờ VN (ParseInLocation), không để rơi về UTC.
+func parseWhen(args []string) (time.Time, error) {
+	for i, a := range args {
+		if a == "--date" {
+			if i+1 >= len(args) {
+				return time.Time{}, fmt.Errorf("thiếu giá trị sau --date")
+			}
+			return time.ParseInLocation(time.DateOnly, args[i+1], catalog.VN)
+		}
+	}
+	return time.Now(), nil
+}
+
+// findBook trả chỉ số sách theo ID, -1 nếu không có.
+func findBook(id int) int {
+	for i := range books {
+		if books[i].ID == id {
+			return i
+		}
+	}
+	return -1
 }
 
 func PrintReturned(b catalog.Book) {
@@ -87,13 +121,14 @@ func printHelp() {
 	fmt.Println("Các lệnh:")
 	fmt.Println("  list                                  - liệt kê catalog")
 	fmt.Println("  add <isbn> <year> <genre> <copies> <title...>  - thêm sách")
-	fmt.Println("  borrow <isbn>                         - mượn 1 bản")
-	fmt.Println("  return <isbn>                         - trả 1 bản")
+	fmt.Println("  borrow <id> [--date YYYY-MM-DD]        - mượn 1 bản (không cờ -> hôm nay)")
+	fmt.Println("  return <id> [--date YYYY-MM-DD]        - trả 1 bản, tính phí trễ")
+	fmt.Println("  overdue                               - phiếu chưa trả đã quá hạn + số ngày trễ")
 	fmt.Println("  import <thư-mục>                       - nhập .csv trong thư mục, sao lưu")
 	fmt.Println("  report                                - in theo thể loại + ghi data/report.txt")
 	fmt.Println("  titles                                - sách còn trên kệ")
 	fmt.Println("  newest                                - năm mới nhất")
-	fmt.Println("  fees                                  - bảng phí trễ hạn")
+	fmt.Println("  fees [<mượn YYYY-MM-DD> <trả YYYY-MM-DD>]                   - bảng phí, hoặc phí 1 phiếu theo ngày")
 	fmt.Println("  group                                 - đếm theo nhóm thể loại")
 	fmt.Println("  help                                  - danh sách lệnh")
 	fmt.Println("  quit                                  - lưu file và thoát")
@@ -154,56 +189,130 @@ loop:
 			}
 			fmt.Println("> ")
 		case "borrow":
+			// borrow <id> [--date YYYY-MM-DD]
 			if len(fields) < 2 {
-				fmt.Println("thiếu ISBN")
+				fmt.Println("dùng: borrow <id> [--date YYYY-MM-DD]")
+				fmt.Println("> ")
 				break
 			}
-			isbn := fields[1]
-			found := false
-			for i := range books {
-				if books[i].ISBN == isbn {
-					found = true
-					if books[i].Available == 0 {
-						fmt.Printf("hết sách: %s\n", books[i].Title)
-					} else {
-						books[i].Available--
-						PrintReturned(books[i])
-					}
-					break
-				}
+			id, err := strconv.Atoi(fields[1])
+			if err != nil {
+				fmt.Println("id phải là số:", fields[1])
+				fmt.Println("> ")
+				break
 			}
-			if !found {
-				fmt.Printf("không tìm thấy: %s\n", isbn)
+			when, err := parseWhen(fields[2:]) // parse trước; lỗi -> không đổi dữ liệu
+			if err != nil {
+				fmt.Println("ngày mượn sai:", err)
+				fmt.Println("> ")
+				break
 			}
+			bi := findBook(id)
+			if bi < 0 {
+				fmt.Printf("không tìm thấy sách id %d\n", id)
+				fmt.Println("> ")
+				break
+			}
+			if books[bi].Available == 0 {
+				fmt.Printf("hết sách: %s\n", books[bi].Title)
+				fmt.Println("> ")
+				break
+			}
+			books[bi].Available--
+			due := catalog.DueDate(when)
+			loans = append(loans, catalog.Loan{BookID: id, BorrowedAt: when, DueAt: due})
+			fmt.Printf("mượn #%d %s | lúc %s | hạn trả %s\n",
+				id, books[bi].Title, when.Format(dateTimeFmt), due.Format(dayFmt))
 			fmt.Println("> ")
 		case "return":
+			// return <id> [--date YYYY-MM-DD]
 			if len(fields) < 2 {
-				fmt.Println("thiếu ISBN")
+				fmt.Println("dùng: return <id> [--date YYYY-MM-DD]")
+				fmt.Println("> ")
 				break
 			}
-			isbn := fields[1]
-			found := false
-			for i := range books {
-				if books[i].ISBN == isbn {
-					found = true
-					if books[i].Available < books[i].Copies {
-						books[i].Available++
-						PrintReturned(books[i])
-					}
+			id, err := strconv.Atoi(fields[1])
+			if err != nil {
+				fmt.Println("id phải là số:", fields[1])
+				fmt.Println("> ")
+				break
+			}
+			when, err := parseWhen(fields[2:]) // parse trước; lỗi -> KHÔNG đổi dữ liệu
+			if err != nil {
+				fmt.Println("ngày trả sai:", err)
+				fmt.Println("> ")
+				break
+			}
+			li := -1
+			for i := range loans {
+				if loans[i].BookID == id && !loans[i].IsReturned() {
+					li = i
 					break
 				}
 			}
-			if !found {
-				fmt.Printf("không tìm thấy: %s\n", isbn)
+			if li < 0 {
+				fmt.Printf("không có phiếu đang mượn cho sách id %d\n", id)
+				fmt.Println("> ")
+				break
+			}
+			loans[li].MarkReturned(when)
+			if bi := findBook(id); bi >= 0 && books[bi].Available < books[bi].Copies {
+				books[bi].Available++
+			}
+			if days := catalog.LateDays(loans[li].DueAt, when); days > 0 {
+				fmt.Printf("trả #%d lúc %s | trễ %d ngày, phí %d đồng\n",
+					id, when.Format(dateTimeFmt), days, catalog.LateFeeFor(loans[li].DueAt, when))
+			} else {
+				fmt.Printf("trả #%d lúc %s | đúng hạn, không phí\n", id, when.Format(dateTimeFmt))
 			}
 			fmt.Println("> ")
 		case "fees":
+			// fees                        -> bảng tra phí theo số ngày trễ
+			// fees <ngày mượn> <ngày trả> -> phí 1 phiếu theo ngày lịch VN (yyyy-mm-dd)
+			if len(fields) >= 3 {
+				borrowed, err1 := time.ParseInLocation(time.DateOnly, fields[1], catalog.VN)
+				returned, err2 := time.ParseInLocation(time.DateOnly, fields[2], catalog.VN)
+				if err1 != nil || err2 != nil {
+					fmt.Println("ngày sai định dạng, dùng: fees <mượn> <trả> (vd: fees 2026-10-08 2026-10-25)")
+					fmt.Println("> ")
+					break
+				}
+				due := catalog.DueDate(borrowed)
+				fmt.Printf("mượn %s -> hạn %s -> trả %s: trễ %d ngày, phí %d đồng\n",
+					fields[1], due.Format(time.DateOnly), fields[2],
+					catalog.LateDays(due, returned), catalog.LateFeeFor(due, returned))
+				fmt.Println("> ")
+				break
+			}
 			fmt.Println("Ngày trễ | Phí (đồng)")
 			for d := range 26 { // 0..25
 				if d%5 != 0 {
 					continue
 				}
 				fmt.Printf("%8d | %d\n", d, catalog.LateFee(d))
+			}
+			fmt.Println("dùng: fees <mượn> <trả> để tính 1 phiếu (vd: fees 2026-10-08 2026-10-25)")
+			fmt.Println("> ")
+		case "overdue":
+			// liệt kê phiếu chưa trả đã quá hạn tính đến hôm nay, kèm số ngày trễ
+			now := time.Now()
+			found := false
+			for _, l := range loans {
+				if l.IsReturned() {
+					continue
+				}
+				if days := catalog.LateDays(l.DueAt, now); days > 0 {
+					found = true
+					title := "?"
+					if bi := findBook(l.BookID); bi >= 0 {
+						title = books[bi].Title
+					}
+					fmt.Printf("QUÁ HẠN #%d %s | hạn %s | trễ %d ngày\n",
+						l.BookID, title, l.DueAt.Format(dayFmt), days)
+				}
+			}
+			if !found {
+				fmt.Println("không có phiếu quá hạn")
 			}
 			fmt.Println("> ")
 		case "titles":
