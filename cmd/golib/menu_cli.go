@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/danmt-3448/golib/internal/apiclient"
 	"github.com/danmt-3448/golib/internal/catalog"
 	"github.com/danmt-3448/golib/internal/store"
 )
@@ -121,14 +122,15 @@ func printHelp() {
 	fmt.Println("Các lệnh:")
 	fmt.Println("  list                                  - liệt kê catalog")
 	fmt.Println("  add <isbn> <year> <genre> <copies> <title...>  - thêm sách")
-	fmt.Println("  borrow <id> [--date YYYY-MM-DD]        - mượn 1 bản (không cờ -> hôm nay)")
-	fmt.Println("  return <id> [--date YYYY-MM-DD]        - trả 1 bản, tính phí trễ")
+	fmt.Println("  borrow <id> [--date YYYY-MM-DD]       - mượn 1 bản (không cờ -> hôm nay)")
+	fmt.Println("  return <id> [--date YYYY-MM-DD]       - trả 1 bản, tính phí trễ")
 	fmt.Println("  overdue                               - phiếu chưa trả đã quá hạn + số ngày trễ")
-	fmt.Println("  import <thư-mục>                       - nhập .csv trong thư mục, sao lưu")
+	fmt.Println("  import <thư-mục>                      - nhập .csv trong thư mục, sao lưu")
 	fmt.Println("  report                                - in theo thể loại + ghi data/report.txt")
 	fmt.Println("  titles                                - sách còn trên kệ")
 	fmt.Println("  newest                                - năm mới nhất")
 	fmt.Println("  fees [<mượn YYYY-MM-DD> <trả YYYY-MM-DD>]                   - bảng phí, hoặc phí 1 phiếu theo ngày")
+	fmt.Println("  remote-list [--api <domain>]          - in danh sách sách lấy từ server")
 	fmt.Println("  group                                 - đếm theo nhóm thể loại")
 	fmt.Println("  help                                  - danh sách lệnh")
 	fmt.Println("  quit                                  - lưu file và thoát")
@@ -355,6 +357,21 @@ loop:
 				books = updated
 				fmt.Printf("đã nhập %d sách từ %d file\n", nBooks, nFiles)
 			}
+			fmt.Println("> ")
+		case "remote-list":
+			// check len + domain
+			api := "http://localhost:8080" // mặc định
+			if len(fields) >= 3 && fields[1] == "--api" {
+				api = fields[2] // remote-list --api http://...
+			}
+			remote, err := apiclient.ListBooks(api)
+			if err != nil {
+				fmt.Println("remote-list lỗi:", err) // vd: connection refused khi server tắt
+				fmt.Println("> ")
+				break
+			}
+
+			PrintList(remote)
 			fmt.Println("> ")
 
 		case "quit":
