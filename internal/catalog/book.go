@@ -8,14 +8,14 @@ import (
 )
 
 type Book struct {
-	ID        int
-	ISBN      string // 13 chữ số, duy nhất
-	Title     string
-	Author    string
-	Year      int
-	Genre     Genre
-	Copies    int // tổng số bản
-	Available int // số bản còn trên kệ
+	ID        int    `json:"id"`
+	ISBN      string `json:"isbn"` // 13 chữ số, duy nhất
+	Title     string `json:"title"`
+	Author    string `json:"author,omitempty"`
+	Year      int    `json:"year,omitzero"`
+	Genre     Genre  `json:"genre"`
+	Copies    int    `json:"copies"`    // tổng số bản
+	Available int    `json:"available"` // số bản còn trên kệ
 }
 
 type EBook struct {

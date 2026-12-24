@@ -2,7 +2,6 @@ package httpapi
 
 import (
 	"encoding/json"
-	"log/slog"
 	"net/http"
 
 	"github.com/danmt-3448/golib/internal/catalog"
@@ -16,13 +15,19 @@ type bookJSON struct {
 	Available int    `json:"available"`
 }
 
-// writeJSON: helper dùng chung cho mọi handler (bài 13, 14 dùng lại)
+// writeJSON: marshal TRƯỚC rồi mới ghi — nếu marshal lỗi vẫn kịp trả 500
+// (json.NewEncoder.Encode gửi status rồi mới lỗi thì không sửa được nữa).
 func writeJSON(w http.ResponseWriter, status int, v any) {
+	data, err := json.Marshal(v)
+	if err != nil {
+		w.Header().Set("Content-Type", "application/json")
+		w.WriteHeader(http.StatusInternalServerError)
+		w.Write([]byte(`{"error":"internal error"}` + "\n"))
+		return
+	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
-	if err := json.NewEncoder(w).Encode(v); err != nil {
-		slog.Error("ghi JSON", "err", err)
-	}
+	w.Write(append(data, '\n'))
 }
 
 // oneJSON: shape JSON cho một cuốn sách

@@ -27,9 +27,9 @@ func (a *API) Routes() http.Handler {
 	mux.HandleFunc("GET /health", a.health)
 	mux.HandleFunc("GET /books", a.listBooks) // công khai, không cần key
 	mux.HandleFunc("GET /books/{id}", a.getBook)
-	// Hai route ghi: bọc requireKey. HandlerFunc để biến hàm -> http.Handler cho requireKey nhận.
-	mux.Handle("POST /books", a.requireKey(http.HandlerFunc(a.createBook)))
+	mux.HandleFunc("POST /books", a.createBook)
 	mux.Handle("POST /loans", a.requireKey(http.HandlerFunc(a.createLoan)))
+	mux.HandleFunc("POST /events", a.createEvent) // phong bì sự kiện, không cần key
 	mux.HandleFunc("GET /debug/panic", a.debugPanic) // route tạm để test recoverer
 
 	// logging bọc ngoài, recoverer bọc trong: panic bị bắt rồi mới quay ra ghi log status=500
@@ -72,19 +72,24 @@ func (a *API) getBook(w http.ResponseWriter, r *http.Request) {
 }
 
 func (a *API) createBook(w http.ResponseWriter, r *http.Request) {
-	var in struct {
-		ISBN   string `json:"isbn"`
-		Title  string `json:"title"`
-		Author string `json:"author"`
+	var in createBookReq
+	if err := decodeJSON(w, r, &in); err != nil {
+		writeAPIError(w, err) // 415 / 400 / 413 tuỳ loại lỗi decode
+		return
 	}
-	if err := json.NewDecoder(r.Body).Decode(&in); err != nil {
-		writeError(w, http.StatusBadRequest, "JSON không hợp lệ")
+	if errs := in.validate(); len(errs) > 0 {
+		writeJSON(w, http.StatusUnprocessableEntity, errorBody{
+			Error: "dữ liệu không hợp lệ", Fields: errs}) // 422 + field sai
 		return
 	}
 	b, err := a.store.AddBook(r.Context(), catalog.Book{
-		ISBN:   in.ISBN,
-		Title:  in.Title,
-		Author: in.Author,
+		ISBN:      in.ISBN,
+		Title:     in.Title,
+		Author:    in.Author,
+		Year:      in.Year,
+		Genre:     in.Genre,
+		Copies:    in.Copies,
+		Available: in.Copies, // sách mới: còn nguyên trên kệ
 	})
 	switch {
 	case errors.Is(err, catalog.ErrDuplicateISBN):
@@ -121,6 +126,12 @@ func (a *API) createLoan(w http.ResponseWriter, r *http.Request) {
 	case err != nil:
 		writeError(w, http.StatusInternalServerError, "internal error")
 	default:
-		writeJSON(w, http.StatusCreated, loan)
+		writeJSON(w, http.StatusCreated, LoanJSON{
+			BookID:     loan.BookID,
+			MemberID:   loan.MemberID,
+			BorrowedAt: loan.BorrowedAt,
+			DueAt:      Date(loan.DueAt), // = ngày mượn + 14 ngày
+			ReturnedAt: loan.ReturnedAt,
+		})
 	}
 }

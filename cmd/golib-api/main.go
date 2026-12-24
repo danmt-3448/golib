@@ -50,6 +50,26 @@ func main() {
 	// curl -X POST localhost:8080/loans -H "X-API-Key: k-alice" -d '{"book_id":2}'          # lặp tới khi 409 loan limit reached
 	// curl -i -X POST localhost:8080/loans -H "X-API-Key: sai" -d '{"book_id":1}'           # 401 key sai
 	// curl -i localhost:8080/books                                                          # 200 (GET không cần key)
+
+	// bài 14 - run (POST /books đọc JSON chặt chẽ — không cần key)
+	// 1) hợp lệ -> 201 + Location: /books/N
+	// curl -i -X POST localhost:8080/books -H "Content-Type: application/json" -d '{"isbn":"9780134190440","title":"Go","copies":1}'
+	// 2) thiếu Content-Type -> 415
+	// curl -i -X POST localhost:8080/books -d '{"isbn":"9780134190440","title":"Go","copies":1}'
+	// 3) sai cú pháp -> 400 "JSON sai cú pháp ở byte 13"
+	// curl -i -X POST localhost:8080/books -H "Content-Type: application/json" -d '{"isbn":"1",}'
+	// 4) field lạ -> 400 unknown field "id"
+	// curl -i -X POST localhost:8080/books -H "Content-Type: application/json" -d '{"isbn":"9780134190440","title":"Go","copies":1,"id":5}'
+	// 5) vi phạm quy tắc -> 422 + fields{isbn,title,copies}
+	// curl -i -X POST localhost:8080/books -H "Content-Type: application/json" -d '{"isbn":"123","title":" ","copies":0}'
+	// 6) body 2 MiB -> 413
+	// python3 -c "open('/tmp/big.json','w').write('{\"isbn\":\"9780134190440\",\"title\":\"'+'a'*2097152+'\"}')" && curl -i -X POST localhost:8080/books -H "Content-Type: application/json" --data-binary @/tmp/big.json
+
+	// bài 14 - 3 run (Date hạn trả + phong bì sự kiện)
+	// curl -i -X POST localhost:8080/loans -H "Content-Type: application/json" -H "X-API-Key: k-alice" -d '{"book_id":1}'
+	// curl -i -X POST localhost:8080/events -H "Content-Type: application/json" -d '{"type":"loan.returned","data":{"loan_id":42}}'
+	// curl -i -X POST localhost:8080/events -H "Content-Type: application/json" -d '{"type":"book.created","data":{"title":"Go"}}'
+	// curl -i -X POST localhost:8080/events -H "Content-Type: application/json" -d '{"type":"x","data":{}}'
 }
 
 // seed nạp sẵn 3 cuốn sách (ID 1-3). ISBN khác 9780000000001 để POST demo tạo được ID 4.
