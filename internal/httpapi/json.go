@@ -25,10 +25,20 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 	}
 }
 
+// oneJSON: shape JSON cho một cuốn sách
+func oneJSON(b catalog.Book) bookJSON {
+	return bookJSON{ID: b.ID, Title: b.Title, Author: b.Author, Available: b.Available}
+}
+
 func toJSON(books []catalog.Book) []bookJSON {
 	out := make([]bookJSON, len(books))
 	for i, b := range books {
-		out[i] = bookJSON{ID: b.ID, Title: b.Title, Author: b.Author, Available: b.Available}
+		out[i] = oneJSON(b)
 	}
 	return out
+}
+
+// writeError: trả lỗi dạng {"error": "..."} với mã status
+func writeError(w http.ResponseWriter, status int, msg string) {
+	writeJSON(w, status, map[string]string{"error": msg})
 }

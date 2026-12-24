@@ -19,7 +19,11 @@ func health(w http.ResponseWriter, r *http.Request) {
 }
 
 func (h bookHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	books := h.store.List()                    // []catalog.Book, sắp theo ID
+	books, err := h.store.ListBooks(r.Context()) // []catalog.Book, sắp theo ID
+	if err != nil {
+		writeError(w, http.StatusInternalServerError, "internal error")
+		return
+	}
 	writeJSON(w, http.StatusOK, toJSON(books)) // []bookJSON
 }
 

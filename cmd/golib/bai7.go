@@ -2,9 +2,6 @@ package main
 
 import (
 	"fmt"
-
-	"github.com/danmt-3448/golib/internal/catalog"
-	"github.com/danmt-3448/golib/internal/store"
 )
 
 func Describe(v any) string {
@@ -38,11 +35,6 @@ func Bai7() {
 	// fmt.Println(b.Available) // 1
 	// p := &b
 	// fmt.Println(p.IsAvailable()) // true: Go tự viết (*p).IsAvailable()
-
-	// var s store.Store = store.NewMemoryStore() // *MemoryStore thoả Store
-	// s.Add(catalog.Book{Title: "Clean Code", Copies: 3, Available: 3})
-	// s.Add(catalog.Book{Title: "Go in Action", Copies: 2, Available: 1})
-	// fmt.Println(store.CountAvailable(s)) // 4
 
 	// b := catalog.Book{ID: 1, Title: "Sapiens", Year: 2011,
 	// 	Genre: catalog.History, Copies: 3, Available: 2}
@@ -105,14 +97,5 @@ func Bai7() {
 	// eb.Borrow()
 	// fmt.Println("eb.Available", eb.Available)
 	// fmt.Println("EBook in thêm size: ", eb)
-
-	b := catalog.Book{ID: 1, Genre: catalog.Tech, Copies: 2, Available: 2}
-	b2 := catalog.Book{ID: 1, Genre: catalog.Tech, Copies: 5, Available: 0}
-	var s store.Store = store.NewMemoryStore()
-	fmt.Println(b)
-	s.Add(b)
-	s.Add(b2)
-	fmt.Printf("%+v \n", s.List())
-	fmt.Println(store.Report(s))
 
 }
